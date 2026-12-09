@@ -186,6 +186,82 @@ describe('terminal UI', () => {
     app.unmount()
   })
 
+  it('moves with the arrows on a toggle row: → changes nothing and ← goes back to the page list', async () => {
+    const { service, saved } = fakeService({ version: 1, tools: ['claude-code'] })
+    const app = await start(service)
+    await app.press('1', KEY.enter)
+    expect(app.frame()).toContain('◉ Claude Code')
+    expect(app.frame()).toContain('x  remove')
+    const before = app.frame()
+
+    await app.press(KEY.right)
+    expect(app.frame()).toBe(before)
+    expect(app.frame()).not.toContain('to apply')
+
+    // ← leaves the page like Esc: the nav's key bar is back and the mark has not moved.
+    await app.press(KEY.left)
+    expect(app.frame()).toContain('0-9  go')
+    expect(app.frame()).not.toContain('x  remove')
+    expect(app.frame()).toContain('◉ Claude Code')
+    expect(app.frame()).not.toContain('to apply')
+
+    // The apply confirmation has no tool change to list, and nothing was saved.
+    await app.press('a')
+    expect(app.frame()).toContain('Apply the configuration')
+    expect(app.frame()).not.toContain('tools: ')
+    await app.press(KEY.escape)
+    expect(saved).toEqual([])
+    app.unmount()
+  })
+
+  it('never changes a toggle or select row with ←/→, on any page', async () => {
+    const { service, saved } = fakeService({ version: 1, tools: [] })
+    const app = await start(service)
+    // [page digit, rows down from the first]: a workflow preset, an output style, the
+    // output-style default, the mirror, the config language, the magpie face and CCometixLine.
+    const rows: [string, number][] = [
+      ['5', 0],
+      ['6', 0],
+      ['6', 6],
+      ['7', 0],
+      ['7', 1],
+      ['8', 0],
+      ['8', 1],
+    ]
+    for (const [page, down] of rows) {
+      // oxlint-disable-next-line no-await-in-loop
+      await app.press(page, KEY.enter, ...Array.from({ length: down }, () => KEY.down))
+      const before = app.frame()
+      // oxlint-disable-next-line no-await-in-loop
+      await app.press(KEY.right)
+      expect(app.frame(), `→ on page ${page} row ${down + 1}`).toBe(before)
+      // oxlint-disable-next-line no-await-in-loop
+      await app.press(KEY.left)
+      expect(app.frame(), `← on page ${page} row ${down + 1}`).toContain('0-9  go')
+      expect(app.frame()).not.toContain('to apply')
+    }
+    expect(saved).toEqual([])
+    app.unmount()
+  })
+
+  it('goes back from a sub-view with ← the way Esc does, without changing the row', async () => {
+    const { service } = fakeService({ version: 1, tools: [] })
+    const app = await start(service)
+    await app.press('3', KEY.enter, KEY.enter)
+    expect(app.frame()).toContain('MCP server "server"')
+    // The server type is a select row in the form.
+    await app.press(KEY.down)
+    const before = app.frame()
+    await app.press(KEY.right)
+    expect(app.frame()).toBe(before)
+    await app.press(KEY.left)
+    expect(app.frame()).not.toContain('MCP server "server"')
+    expect(app.frame()).toContain('Add a local (stdio) server')
+    // Back in the server list, not the nav: the page's key bar still shows.
+    expect(app.frame()).toContain('x  remove')
+    app.unmount()
+  })
+
   it('edits provider fields in place and never shows the API key', async () => {
     const { service } = fakeService({ version: 1, tools: [], provider: { name: 'old', apiKey: 'sk-very-secret' } })
     const app = await start(service)
@@ -220,8 +296,8 @@ describe('terminal UI', () => {
     // An unset select shows its first option, the schema default, with no extra placeholder.
     expect(app.frame()).toContain('official sources')
     expect(app.frame()).not.toContain('(default)')
-    // From the default, the next option is the China mirror.
-    await app.press(KEY.right)
+    // From the default, Enter cycles to the next option, the China mirror.
+    await app.press(KEY.enter)
     expect(app.frame()).toContain('China mirrors')
     // The confirmation names the changed key before Enter saves through the flow.
     await app.press('a')
@@ -239,8 +315,8 @@ describe('terminal UI', () => {
     await app.press('7', KEY.enter)
     expect(app.frame()).toContain('ZCF_MIRROR is set, so ZCF uses official sources')
     expect(app.frame()).toMatch(/Download mirror\s+cn/)
-    // The first press offers the first option rather than skipping it.
-    await app.press(KEY.right, 'a', KEY.enter)
+    // The first press offers the first option rather than skipping it; Space cycles like Enter.
+    await app.press(' ', 'a', KEY.enter)
     expect(saved).toEqual([{ version: 1, tools: [], mirror: 'official' }])
     app.unmount()
   })
@@ -289,25 +365,53 @@ describe('terminal UI', () => {
     const app = await start(service)
     expect(app.frame()).toContain('Interface language: Auto (L)')
 
-    // auto → en: the value moves and is saved on its own, without the apply flow.
-    await app.press('l')
-    expect(app.frame()).toContain('Interface language: English (L)')
-    expect(saved).toEqual([{ version: 1, tools: [], language: 'en' }])
-    expect(bases).toEqual([{ version: 1, tools: [] }])
-    expect(app.frame()).not.toContain('to apply')
-
-    // en → zh-CN: the whole UI switches, not just the header.
+    // auto showing English → zh-CN: one press switches the whole UI and saves it on its
+    // own, without the apply flow.
     await app.press('l')
     expect(await app.until(zh('tui.page.tools'))).toContain('a  应用')
     expect(app.frame()).toContain('界面语言: 简体中文 (L)')
-    expect(saved.at(-1)).toEqual({ version: 1, tools: [], language: 'zh-CN' })
-    // bases stay the draft as it stood, so only the language key is ever written.
-    expect(bases.at(-1)).toEqual({ version: 1, tools: [], language: 'en' })
+    expect(saved).toEqual([{ version: 1, tools: [], language: 'zh-CN' }])
+    expect(bases).toEqual([{ version: 1, tools: [] }])
+    expect(app.frame()).not.toContain('待应用')
 
-    // zh-CN → auto: back to the startup locale.
+    // zh-CN → en, one press again.
     await app.press('l')
-    expect(app.frame()).toContain('Interface language: Auto (L)')
-    expect(app.frame()).toContain('Agent tools')
+    expect(await app.until('Agent tools')).toContain('Interface language: English (L)')
+    expect(saved.at(-1)).toEqual({ version: 1, tools: [], language: 'en' })
+    // bases stay the draft as it stood, so only the language key is ever written.
+    expect(bases.at(-1)).toEqual({ version: 1, tools: [], language: 'zh-CN' })
+
+    // en → zh-CN: never through auto, which the web UI and the config file still set.
+    await app.press('l')
+    expect(await app.until('界面语言: 简体中文 (L)')).toContain(zh('tui.page.tools'))
+    expect(saved.at(-1)).toEqual({ version: 1, tools: [], language: 'zh-CN' })
+    app.unmount()
+  })
+
+  it('switches English to Chinese with one L press in the wide layout, where no language label shows', async () => {
+    const zh = createTranslator('zh-CN')
+    const { service, saved } = fakeService({ version: 1, tools: [] })
+    const app = await start(service, { columns: 120 })
+    expect(app.frame()).not.toContain('Interface language:')
+    expect(app.frame()).toContain('L  lang')
+
+    await app.press('l')
+    expect(await app.until(zh('tui.page.tools'))).toContain('L  语言')
+    expect(saved).toEqual([{ version: 1, tools: [], language: 'zh-CN' }])
+
+    await app.press('l')
+    expect(await app.until('Agent tools')).toContain('L  lang')
+    expect(saved.at(-1)).toEqual({ version: 1, tools: [], language: 'en' })
+    app.unmount()
+  })
+
+  it('switches a Chinese auto locale to English with one L press', async () => {
+    const { service, saved } = fakeService({ version: 1, tools: [] })
+    const app = await start(service, { lang: 'zh-CN' })
+    expect(app.frame()).toContain('界面语言: 跟随系统 (L)')
+    await app.press('l')
+    expect(await app.until('Interface language: English (L)')).toContain('Agent tools')
+    expect(saved).toEqual([{ version: 1, tools: [], language: 'en' }])
     app.unmount()
   })
 
@@ -334,8 +438,11 @@ describe('terminal UI', () => {
     const app = await start(service)
     expect(app.frame()).toContain('Interface language: Auto (L)')
     await app.press('L')
-    expect(app.frame()).toContain('Interface language: English (L)')
-    expect(saved).toEqual([{ version: 1, tools: [], language: 'en' }])
+    expect(await app.until('界面语言: 简体中文 (L)')).toContain('L  语言')
+    expect(saved).toEqual([{ version: 1, tools: [], language: 'zh-CN' }])
+    await app.press('L')
+    expect(await app.until('Interface language: English (L)')).toContain('L  lang')
+    expect(saved.at(-1)).toEqual({ version: 1, tools: [], language: 'en' })
     app.unmount()
   })
 
@@ -379,7 +486,7 @@ describe('terminal UI', () => {
     // The interface language lives in the header now, not among these fields.
     expect(app.frame()).not.toMatch(/^ {2}Interface language/m)
     // Config language sits under the mirror: from the default, the next option is zh-CN.
-    await app.press(KEY.down, KEY.right)
+    await app.press(KEY.down, ' ')
     expect(app.frame()).toContain('简体中文')
     await app.press('a', KEY.enter)
     expect(saved).toEqual([{ version: 1, tools: [], configLanguage: 'zh-CN' }])
@@ -1259,11 +1366,14 @@ describe('terminal UI', () => {
     const app = await start(service)
     await app.press('8', KEY.enter)
     expect(app.frame()).toContain('off')
-    await app.press(KEY.right)
+    await app.press(KEY.enter)
     expect(app.frame()).toContain('client (desktop app)')
-    await app.press(KEY.right)
+    await app.press(' ')
     expect(app.frame()).toContain('cli (terminal)')
-    await app.press(KEY.left)
+    // Cycling only goes forward and wraps around: past the last face comes off again.
+    await app.press(KEY.enter)
+    expect(app.frame()).not.toContain('cli (terminal)')
+    await app.press(KEY.enter)
     expect(app.frame()).toContain('client (desktop app)')
     await app.press(KEY.down, KEY.enter)
     expect(app.frame()).toContain('◉ CCometixLine')
@@ -1361,7 +1471,7 @@ describe('terminal UI', () => {
     await app.press(KEY.enter)
     expect(app.frame()).toContain('◉ engineer-professional')
     // The default style cycles from unset onto the first built-in style.
-    await app.press(KEY.down, KEY.down, KEY.down, KEY.down, KEY.down, KEY.down, KEY.right)
+    await app.press(KEY.down, KEY.down, KEY.down, KEY.down, KEY.down, KEY.down, KEY.enter)
     expect(app.frame()).toContain('engineer-professional')
     await app.press('a', KEY.enter)
     expect(saved.at(-1)?.styles).toEqual({

@@ -219,7 +219,7 @@ Optional companion tools. They take no per-tool config; only their install diffe
 
 ## `language`
 
-`auto` (the default), `en` or `zh-CN`. The language ZCF's editors show their **interface** in. It is not a Settings field: both editors switch it from their header — the terminal UI with `L`, the web UI with the selector next to the path — and save it at once. With `auto`, the web UI follows the browser's language and the terminal UI the system locale. `--lang` or `ZCF_LANG` outranks it for a run, and the switch is then disabled. Command output (`zcf plan`, `apply`, `update`) does not read this setting: it follows `--lang` or `ZCF_LANG`, then the system locale.
+`auto` (the default), `en` or `zh-CN`. The language ZCF's editors show their **interface** in. It is not a Settings field: both editors switch it from their header — the terminal UI with `L`, the web UI with the selector next to the path — and save it at once. With `auto`, the web UI follows the browser's language and the terminal UI the system locale. In the terminal UI, one `L` press switches between English and 简体中文 and saves `en` or `zh-CN`; `auto` is set from the web UI's selector or in this file. `--lang` or `ZCF_LANG` outranks it for a run, and the switch is then disabled. Command output (`zcf plan`, `apply`, `update`) does not read this setting: it follows `--lang` or `ZCF_LANG`, then the system locale.
 
 ## `configLanguage`
 

@@ -137,17 +137,17 @@ function fieldRows(
       const options = field.options ?? []
       const label = (option: string) => (field.optionLabel ? t(`${field.optionLabel}.${option}`) : option)
       const current = selectValue(field, value)
-      const step = (delta: number) => {
+      const step = () => {
         // An unset field shows the first option, so cycling starts from there; a value that is
         // not an option starts before the first one, so the first press offers it.
-        const next = options[(options.indexOf(current) + delta + options.length) % options.length]!
+        const next = options[(options.indexOf(current) + 1) % options.length]!
         if (onSelect) onSelect(field, next)
         else editor.update(path, next)
       }
       return {
         ...base,
         value: options.includes(current) ? label(current) : current,
-        action: { type: 'cycle', next: () => step(1), previous: () => step(-1) },
+        action: { type: 'cycle', next: step },
       }
     }
     return {
@@ -229,8 +229,6 @@ export function ExtrasPage({ editor, t, active, onBack, onEditing }: PageProps) 
       action: {
         type: 'cycle',
         next: () => editor.update(['extras', 'magpie'], MAGPIE_FACES[(at + 1) % MAGPIE_FACES.length]),
-        previous: () =>
-          editor.update(['extras', 'magpie'], MAGPIE_FACES[(at - 1 + MAGPIE_FACES.length) % MAGPIE_FACES.length]),
       },
     },
     toggleRow(
@@ -1035,11 +1033,6 @@ export function StylesPage({ editor, t, active, onBack, onEditing }: PageProps) 
           editor.update(
             ['styles', 'defaultOutputStyle'],
             DEFAULT_STYLE_CYCLE[(defaultAt + 1) % DEFAULT_STYLE_CYCLE.length],
-          ),
-        previous: () =>
-          editor.update(
-            ['styles', 'defaultOutputStyle'],
-            DEFAULT_STYLE_CYCLE[(defaultAt - 1 + DEFAULT_STYLE_CYCLE.length) % DEFAULT_STYLE_CYCLE.length],
           ),
       },
     },

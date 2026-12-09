@@ -11,7 +11,7 @@ import { windowRange } from './window'
 
 export type RowAction =
   | { type: 'text'; initial: string; placeholder?: string; mask?: boolean | 'value'; commit: (text: string) => void }
-  | { type: 'cycle'; next: () => void; previous?: () => void }
+  | { type: 'cycle'; next: () => void }
   | { type: 'run'; run: () => void }
 
 export interface Row {
@@ -66,7 +66,8 @@ function rowHeight(item: Row, selected: boolean, active: boolean): number {
 /**
  * A vertical list of labelled rows, numbered within the visible window. ↑/↓ move,
  * a digit picks the row it names without running it, Enter edits a text row, runs an
- * action or cycles a choice (←/→ cycle too), x removes an item, and Esc goes back.
+ * action or cycles a choice (Space cycles too), x removes an item, and Esc or ← goes back.
+ * Arrows only ever move: ←/→ never change a value, and → does nothing in a list.
  * A list taller than the terminal shows a window around the cursor, with arrows at the cut ends.
  */
 export function RowList({ rows, active, onBack, onEditing }: RowListProps) {
@@ -162,13 +163,11 @@ export function RowList({ rows, active, onBack, onEditing }: RowListProps) {
       else if (input && isDigitKey(input)) {
         const at = shownItems[digitIndex(input)]
         if (at) setSelected(rows.indexOf(at))
-      } else if (key.escape || (key.leftArrow && row?.action?.type !== 'cycle')) onBack()
+      } else if (key.escape || key.leftArrow) onBack()
       else if (!row) return
       else if (input === 'x' && row.remove) row.remove()
-      else if (row.action?.type === 'cycle' && (key.leftArrow || key.rightArrow || input === ' ')) {
-        if (key.leftArrow) (row.action.previous ?? row.action.next)()
-        else row.action.next()
-      } else if (key.return) activate(row)
+      else if (row.action?.type === 'cycle' && input === ' ') row.action.next()
+      else if (key.return) activate(row)
     },
     { isActive: active && !editing },
   )

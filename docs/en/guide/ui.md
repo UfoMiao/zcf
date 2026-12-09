@@ -34,7 +34,7 @@ Secrets stay hidden. The API key and the values of MCP environment variables and
 
 Two settings sound alike and do different things:
 
-- The **interface language** is what ZCF itself shows. Both editors switch it from their header — the terminal UI with <kbd>L</kbd>, the web UI with the selector next to the path — and save it at once, on its own, without touching the rest of your unsaved draft. It is the config's [`language`](./config#language); `auto` follows the browser's language in the web UI and the system locale in the terminal. `--lang` or `ZCF_LANG` pins it for one run, and the switch is then disabled.
+- The **interface language** is what ZCF itself shows. Both editors switch it from their header — the terminal UI with <kbd>L</kbd>, the web UI with the selector next to the path — and save it at once, on its own, without touching the rest of your unsaved draft. It is the config's [`language`](./config#language); `auto` follows the browser's language in the web UI and the system locale in the terminal. In the terminal, one <kbd>L</kbd> press switches between English and 简体中文 and saves that language; to go back to `auto`, use the web UI's selector or set `language` in the config file. `--lang` or `ZCF_LANG` pins it for one run, and the switch is then disabled.
 - The **config language** is what the tools themselves work in once ZCF applies. It is a field on the Settings page, and only the tools with a setting of their own receive it. See [`configLanguage`](./config#configlanguage).
 
 Command output such as `zcf plan` follows `--lang` or `ZCF_LANG`, not either setting.
@@ -45,12 +45,13 @@ Command output such as `zcf plan` follows `--lang` or `ZCF_LANG`, not either set
 |------|--------|
 | <kbd>↑</kbd> <kbd>↓</kbd> (or <kbd>k</kbd> <kbd>j</kbd>) | Move between rows or pages. |
 | <kbd>0</kbd>–<kbd>9</kbd> | Jump to the page the digit names, or pick that row without running it. |
-| <kbd>Enter</kbd> | Open a page, edit a field, confirm an edit, or run an action. |
-| <kbd>←</kbd> <kbd>→</kbd> or <kbd>Space</kbd> | Change a choice, such as an MCP server's type. |
+| <kbd>Enter</kbd> | Open a page, edit a field, toggle an item, step a choice forward, confirm an edit, or run an action. |
+| <kbd>→</kbd> | Open the page selected in the page list. Inside a page it does nothing. |
+| <kbd>Space</kbd> | Toggle an item, or step a choice forward, such as an MCP server's type. Choices wrap around after the last one. The arrow keys never change a value. |
 | <kbd>x</kbd> | Remove the selected item. |
-| <kbd>Esc</kbd> or <kbd>←</kbd> | Go back, or cancel an edit. |
+| <kbd>Esc</kbd> or <kbd>←</kbd> | Go back one level, from any row. <kbd>Esc</kbd> also cancels an edit; while you type, <kbd>←</kbd> <kbd>→</kbd> move the caret. |
 | <kbd>Ctrl</kbd>+<kbd>S</kbd> | Save. Confirm the field you are typing in with <kbd>Enter</kbd> first. |
-| <kbd>L</kbd> | Switch the interface language, from any page, and save it at once. |
+| <kbd>L</kbd> | Switch the interface language between English and 简体中文 with one press, from any page, and save it at once. |
 | <kbd>q</kbd> | Quit, from the page list. With changes not applied yet, a dialog asks first (Stay · Apply first · Quit anyway); a second <kbd>q</kbd> quits. |
 
 Rows in a list are numbered by what is on screen: `› 3 Label` means <kbd>3</kbd> picks that row, wherever the window has scrolled to.
