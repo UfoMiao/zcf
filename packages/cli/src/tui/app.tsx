@@ -1,7 +1,7 @@
 import process from 'node:process'
 
 import type { ToolId, ToolStatus } from '@zcf/core'
-import { isLanguageSetting, LANGUAGES } from '@zcf/core'
+import { isLanguageSetting } from '@zcf/core'
 import type { PageId, ZcfService } from '@zcf/ui-kit'
 import {
   digitIndex,
@@ -19,7 +19,7 @@ import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 
 import { version } from '../../package.json'
 import type { Lang } from '../i18n'
-import { createTranslator, errorText, isLang } from '../i18n'
+import { createTranslator, errorText, isLang, LANGS } from '../i18n'
 import { tildify } from '../render'
 import type { ApplyPhase } from './apply-page'
 import { ApplyFlow } from './apply-page'
@@ -224,9 +224,11 @@ function Editor({
     service.detect(TOOL_OPTIONS).then(setDetected, () => setDetected({}))
   }, [service])
 
+  // One press always changes what is on screen: step from the language showing, not the
+  // stored setting, so `auto` (which shows a locale) never costs a press that changes nothing.
+  // `auto` stays reachable from the web UI and the config file.
   const switchLanguage = () => {
-    const position = LANGUAGES.indexOf(languageSetting)
-    const next = LANGUAGES[(position + 1) % LANGUAGES.length]!
+    const next = LANGS[(LANGS.indexOf(uiLang) + 1) % LANGS.length]!
     editor
       .saveField(['language'], next)
       .catch((error: unknown) =>
