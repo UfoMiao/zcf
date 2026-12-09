@@ -53,10 +53,10 @@
       },
       "openai": {
         "baseUrl": "https://api.minimax.io/v1",
-        "model": "MiniMax-M3"
+        "model": "MiniMax-M4"
       },
       "models": {
-        "default": "MiniMax-M3",
+        "default": "MiniMax-M4",
         "haiku": "MiniMax-M2.7"
       }
     },
@@ -73,10 +73,10 @@
       },
       "openai": {
         "baseUrl": "https://api.minimaxi.com/v1",
-        "model": "MiniMax-M3"
+        "model": "MiniMax-M4"
       },
       "models": {
-        "default": "MiniMax-M3",
+        "default": "MiniMax-M4",
         "haiku": "MiniMax-M2.7"
       }
     },
