@@ -2,7 +2,7 @@
 
 - Status: Accepted
 - Date: 2026-10-24
-- Supersedes: ADR 001 for everything on `main` (ADR 001 still describes v3)
+- Supersedes: ADR 001, which describes v3 and lives at the `zcf@3.7.3` tag
 
 ## Context
 

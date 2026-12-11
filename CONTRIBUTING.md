@@ -17,7 +17,7 @@ pnpm dev --help
 
 ## Workflow
 
-[`AGENTS.md`](AGENTS.md) is the single guide for people and AI agents alike. It covers the layout, the commands and their timings, the rules every change follows, and which checks to run for which kind of change. In short:
+[`AGENTS.md`](AGENTS.md) has the rules every change follows, for people and AI agents alike. The [contributing page](docs/en/guide/contributing.md) covers the packages and commands. Before you push:
 
 ```bash
 pnpm lint        # oxlint + oxfmt
