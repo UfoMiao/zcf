@@ -1,3 +1,5 @@
+import { type ChildProcess, spawn } from 'node:child_process'
+
 import { x } from 'tinyexec'
 
 export interface CommandResult {
@@ -36,6 +38,22 @@ export const processRunner: CommandRunner = {
       }
     }
   },
+}
+
+/** Start a command that must not keep ZCF running, such as the browser. A failure to start is ignored. */
+export function spawnDetached(command: string, args: readonly string[]): void {
+  const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true })
+  child.on('error', () => undefined)
+  child.unref()
+}
+
+/** Run a command in this terminal. On Windows it goes through the shell, so `args` must be fixed, safe text. */
+export function spawnInTerminal(command: string, args: readonly string[], platform: NodeJS.Platform): ChildProcess {
+  return spawn(command, args, {
+    stdio: 'inherit',
+    // Patched Node refuses to spawn npm's .cmd shims directly (EINVAL); cmd.exe finds them.
+    shell: platform === 'win32',
+  })
 }
 
 export function succeeded(result: CommandResult): boolean {
