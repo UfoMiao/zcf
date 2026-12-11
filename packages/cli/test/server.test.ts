@@ -240,6 +240,32 @@ describe('startUiServer', () => {
     expect(events.map(event => event.type)).toEqual(['step', 'done'])
   })
 
+  it('masks a secret in every path a step or a preview shows', async () => {
+    await start()
+    const path = '/home/me/sk-very-secret-key/x'
+    const title = { key: 'step.provider' }
+    const view = browserPlan({
+      plan: {
+        tools: [
+          {
+            tool: 'claude-code',
+            notices: [],
+            steps: [
+              { kind: 'file', title, path, format: 'json', edits: [] },
+              { kind: 'remove', title, path },
+              { kind: 'copy', title, from: path, to: path },
+            ],
+          },
+        ],
+      },
+      previews: [[{ path, before: undefined, after: '', changed: true, patch: '', secrets: [] }, null, null]],
+      secrets,
+    })
+    const masked = '/home/me/sk-***ey/x'
+    expect(view.plan.tools[0]!.steps).toMatchObject([{ path: masked }, { path: masked }, { from: masked, to: masked }])
+    expect(view.previews[0]![0]).toMatchObject({ path: masked })
+  })
+
   it('reports a failing call as a 500 with the message', async () => {
     server = await startUiServer({
       service: { ...service, load: () => Promise.reject(new Error('disk on fire')) },
@@ -291,6 +317,18 @@ describe('startUiServer', () => {
       status: 500,
       text: '{"error":"The config at /z.json has problems. Fix them and save before planning."}',
     })
+  })
+
+  it('masks a secret that a failing apply leaks in its error message', async () => {
+    server = await startUiServer({
+      service: { ...service, apply: () => Promise.reject(new Error('npx --key sk-very-secret-key failed')) },
+      lang: 'en',
+      home: '/home/me',
+      token: TOKEN,
+      asset: async () => undefined,
+    })
+    const applied = await call('/api/apply', { method: 'POST' })
+    expect(JSON.parse(applied.text)).toEqual({ type: 'error', error: 'npx --key sk-***ey failed' })
   })
 
   it('translates a failing apply and sends it as the last event', async () => {
