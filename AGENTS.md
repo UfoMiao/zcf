@@ -11,4 +11,4 @@ ZCF v5 turns one config into each AI coding tool's own native settings, and inst
 - Before pushing, run `pnpm lint`, `pnpm typecheck` and `pnpm test:run`. Say what you did not verify, such as Windows or a real install.
 - Write code comments, commits and developer docs in English.
 
-Ask before pushing to `main`, merging, publishing, tagging, breaking the config schema, adding a runtime dependency, or removing `"private": true` from a package (the release workflow publishes every public one).
+Ask before pushing to `main`, merging, publishing, tagging, breaking the config schema, adding a runtime dependency, deleting tracked files the task did not mention, or removing `"private": true` from a package (the release workflow publishes every public one).
