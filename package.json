@@ -43,7 +43,7 @@
     "vitest": "catalog:testing"
   },
   "lint-staged": {
-    "*.{ts,mts,mjs,js}": [
+    "*.{ts,tsx,mts,mjs,js}": [
       "oxlint --fix --no-error-on-unmatched-pattern",
       "oxfmt --no-error-on-unmatched-pattern"
     ],

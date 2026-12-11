@@ -11,12 +11,87 @@
     "denyWarnings": true,
     "reportUnusedDisableDirectives": "error"
   },
+  "rules": {
+    "no-restricted-imports": [
+      "error",
+      {
+        "patterns": [
+          { "regex": "^(node:)?path(/|$)", "message": "Use pathe: it gives the same paths on every OS." },
+          {
+            "regex": "^(node:)?child_process$",
+            "message": "Run processes through packages/core/src/exec/runner.ts; in tests, use the fake runner."
+          }
+        ]
+      }
+    ]
+  },
   "env": {
     "node": true,
     "es2024": true
   },
   "ignorePatterns": ["**/dist/**", "coverage/**", "docs/**", ".claude/**"],
+  // An override replaces the whole rule, so each one repeats the patterns that still apply.
   "overrides": [
+    {
+      "files": ["packages/core/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^(node:)?path(/|$)", "message": "Use pathe: it gives the same paths on every OS." },
+              {
+                "regex": "^(node:)?child_process$",
+                "message": "Run processes through packages/core/src/exec/runner.ts; in tests, use the fake runner."
+              },
+              {
+                "regex": "^(ink|react|react-dom|@zcf/ui-kit)(/|$)",
+                "message": "Core is headless: terminal and UI code lives in packages/cli, ui-kit and web."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/ui-kit/**"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^(node:)?path(/|$)", "message": "Use pathe: it gives the same paths on every OS." },
+              {
+                "regex": "^(node:)?child_process$",
+                "message": "Run processes through packages/core/src/exec/runner.ts; in tests, use the fake runner."
+              },
+              {
+                "regex": "^(ink|react-dom)(/|$)",
+                "message": "ui-kit is shared by the terminal and the browser, so it renders nothing itself."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    {
+      "files": ["packages/core/src/exec/runner.ts"],
+      "rules": {
+        "no-restricted-imports": [
+          "error",
+          {
+            "patterns": [
+              { "regex": "^(node:)?path(/|$)", "message": "Use pathe: it gives the same paths on every OS." },
+              {
+                "regex": "^(ink|react|react-dom|@zcf/ui-kit)(/|$)",
+                "message": "Core is headless: terminal and UI code lives in packages/cli, ui-kit and web."
+              }
+            ]
+          }
+        ]
+      }
+    },
+    { "files": ["scripts/**"], "rules": { "no-restricted-imports": "off" } },
     {
       "files": ["**/test/**"],
       "rules": {

@@ -51,6 +51,8 @@ import {
   restoreBackup,
   ACTOR_NAMES,
   SKILLS_CATALOG,
+  spawnDetached,
+  spawnInTerminal,
   TOOL_IDS,
   TOOL_NAMES,
   WORKFLOW_PRESETS,
@@ -112,13 +114,6 @@ interface CommandFlags {
   styles?: string
   defaultStyle?: string
   extras?: string
-}
-
-async function openDetached(command: string, args: string[]): Promise<void> {
-  const { spawn } = await import('node:child_process')
-  const child = spawn(command, args, { detached: true, stdio: 'ignore', windowsHide: true })
-  child.on('error', () => undefined)
-  child.unref()
 }
 
 function parsePort(value: string | number | undefined, t: Translate): number | undefined {
@@ -556,7 +551,7 @@ export async function main(argv: readonly string[], options: MainOptions = {}): 
       if (flags.open !== false) {
         const [command, args] = openCommand(ctx.platform, server.url)
         if (options.openUrl) options.openUrl(command, args)
-        else void openDetached(command, args)
+        else spawnDetached(command, args)
       }
       await (options.stop ?? new Promise(done => process.once('SIGINT', done)))
       await server.close()
@@ -945,12 +940,7 @@ export async function main(argv: readonly string[], options: MainOptions = {}): 
     // A real ChildProcess satisfies the interface; only the two events the command waits for are used.
     const child: PassthroughChild = options.passthrough
       ? options.passthrough('npx', args)
-      : (await import('node:child_process')).spawn('npx', args, {
-          stdio: 'inherit',
-          // Patched Node refuses to spawn npm's .cmd shims directly (EINVAL); through the shell
-          // cmd.exe finds npx.cmd, and the fixed arguments make the shell call safe.
-          shell: ctx.platform === 'win32',
-        })
+      : spawnInTerminal('npx', args, ctx.platform)
     return await new Promise<number>((done, reject) => {
       child.once('error', error => reject(new CliError(t('cli.ccu.failed', { message: error.message }), EXIT_ERROR)))
       child.once('close', code => done(code ?? EXIT_ERROR))
