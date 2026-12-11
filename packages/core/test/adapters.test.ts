@@ -1,3 +1,5 @@
+import { statSync } from 'node:fs'
+import { homedir } from 'node:os'
 import process from 'node:process'
 
 import { describe, expect, it } from 'vitest'
@@ -256,7 +258,11 @@ describe('detectTools', () => {
 describe('createContext', () => {
   it('defaults to the real machine', () => {
     const real = createContext()
-    expect(real.home).toBeTruthy()
+    expect(real.home).toBe(homedir())
     expect(real.platform).toBe(process.platform)
+  })
+
+  it('gets a home no test can write to, so a forgotten `home` never reaches the real one', () => {
+    expect(statSync(createContext().home).isFile()).toBe(true)
   })
 })
