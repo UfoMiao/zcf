@@ -46,7 +46,7 @@ npx zcf update     # 各ツール自身のアップデーターでツールを�
 ## 📖 完全ドキュメント
 
 - [はじめに](docs/ja-JP/guide/index.md)、[設定ファイル](docs/ja-JP/guide/config.md)、[コマンド](docs/ja-JP/guide/commands.md)、[ツール](docs/ja-JP/guide/tools.md)
-- アーキテクチャ: [ADR 002](docs/adr/002-v5-architecture.md)
+- アーキテクチャ: [ADR 002](https://github.com/UfoMiao/zcf/blob/eba342c19391c8ee92a1614c822d1c6b6e7b3dff/docs/adr/002-v5-architecture.md)
 
 ## 💬 コミュニティ
 
