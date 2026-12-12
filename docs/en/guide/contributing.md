@@ -39,7 +39,7 @@ Tests never touch your real home folder or run real installers. Adapters receive
 ## Where to read next
 
 - [`AGENTS.md`](https://github.com/UfoMiao/zcf/blob/main/AGENTS.md): the rules for every change, for people and AI agents alike.
-- [ADR 002](https://github.com/UfoMiao/zcf/blob/main/docs/adr/002-v5-architecture.md): the v5 architecture and the reasons behind it.
+- [ADR 002](https://github.com/UfoMiao/zcf/blob/eba342c19391c8ee92a1614c822d1c6b6e7b3dff/docs/adr/002-v5-architecture.md): the v5 architecture and the reasons behind it.
 
 ## Adding a tool
 

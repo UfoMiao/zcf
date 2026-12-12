@@ -46,7 +46,7 @@ npx zcf update     # 用各工具自带的更新命令更新
 ## 📖 完整文档
 
 - [快速开始](docs/zh-CN/guide/index.md)、[配置文件](docs/zh-CN/guide/config.md)、[命令](docs/zh-CN/guide/commands.md)和[工具](docs/zh-CN/guide/tools.md)
-- 架构说明：[ADR 002](docs/adr/002-v5-architecture.md)
+- 架构说明：[ADR 002](https://github.com/UfoMiao/zcf/blob/eba342c19391c8ee92a1614c822d1c6b6e7b3dff/docs/adr/002-v5-architecture.md)
 
 ## 💬 社区
 

@@ -39,7 +39,7 @@ pnpm dev plan --file ./my-zcf.json   # 从源码运行 CLI
 ## 延伸阅读
 
 - [`AGENTS.md`](https://github.com/UfoMiao/zcf/blob/main/AGENTS.md)：每次修改都要遵守的规则，对人和 AI agent 一样适用。
-- [ADR 002](https://github.com/UfoMiao/zcf/blob/main/docs/adr/002-v5-architecture.md)：v5 架构及其背后的理由。
+- [ADR 002](https://github.com/UfoMiao/zcf/blob/eba342c19391c8ee92a1614c822d1c6b6e7b3dff/docs/adr/002-v5-architecture.md)：v5 架构及其背后的理由。
 
 ## 添加工具
 

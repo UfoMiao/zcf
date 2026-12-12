@@ -39,7 +39,7 @@ pnpm dev plan --file ./my-zcf.json   # ソースから CLI を実行する
 ## 次に読むもの
 
 - [`AGENTS.md`](https://github.com/UfoMiao/zcf/blob/main/AGENTS.md): 人にも AI エージェントにも共通する、すべての変更に適用されるルール。
-- [ADR 002](https://github.com/UfoMiao/zcf/blob/main/docs/adr/002-v5-architecture.md): v5 のアーキテクチャとその理由。
+- [ADR 002](https://github.com/UfoMiao/zcf/blob/eba342c19391c8ee92a1614c822d1c6b6e7b3dff/docs/adr/002-v5-architecture.md): v5 のアーキテクチャとその理由。
 
 ## ツールを追加する
 
