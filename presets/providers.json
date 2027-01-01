@@ -109,6 +109,27 @@
       }
     },
     {
+      "id": "arka",
+      "name": "Arka API",
+      "description": {
+        "en": "Arka API by BuildItOmi (own model, Arka 1.3 Max)",
+        "zh-CN": "BuildItOmi 的 Arka API（自有模型 Arka 1.3 Max）"
+      },
+      "website": "https://arka.builditomi.com",
+      "anthropic": {
+        "baseUrl": "https://api.builditomi.com",
+        "authType": "auth_token"
+      },
+      "openai": {
+        "baseUrl": "https://api.builditomi.com/v1",
+        "model": "arka-1.3-max"
+      },
+      "models": {
+        "default": "arka-1.3-max",
+        "haiku": "arka-1.3-max"
+      }
+    },
+    {
       "id": "magpie",
       "name": "magpie",
       "description": {
